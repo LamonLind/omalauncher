@@ -94,7 +94,7 @@ abstract class InstantActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 decor.viewTreeObserver.registerFrameCommitCallback(shown)
             } else {
-                shown()
+                shown.run()
             }
         }
     }

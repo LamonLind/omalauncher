@@ -315,7 +315,6 @@ object VoipCalls {
             if (phone && PhoneCalls.callLogReadable(context)) return null
             val ringing = if (type != 0) type == CALL_TYPE_INCOMING || type == CALL_TYPE_SCREENING else n.fullScreenIntent != null
             if (type == 0 && !ringing && n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) == 0) return null
-            val person = personOf(extras)
             val person = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) personOf(extras) else null
             var name = person?.name?.toString()?.takeIf { it.isNotBlank() } ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
             var number = person?.uri?.takeIf { it.startsWith("tel:") }?.removePrefix("tel:")?.let(android.net.Uri::decode).orEmpty()
