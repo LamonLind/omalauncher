@@ -138,6 +138,7 @@ class LauncherFont(
         }.onFailure { Log.w(TAG, "can't build the font", it) }.getOrNull()
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun single(font: Int) = android.graphics.fonts.FontFamily.Builder(Font.Builder(resources, font).build()).build()
 
     data class Face(
