@@ -354,6 +354,7 @@ class AndroidAppCatalog(
     private fun userOf(profile: Long?): UserHandle? = if (profile == null) Process.myUserHandle() else userManager.getUserForSerialNumber(profile)
 
     private fun resume(user: UserHandle): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
         if (!userManager.isQuietModeEnabled(user)) return false
         runCatching { userManager.requestQuietModeEnabled(false, user) }.onFailure { Log.w(TAG, "cannot resume profile $user", it) }
         return true
@@ -451,6 +452,7 @@ class AndroidAppCatalog(
 
     /** Android lets only the default launcher do this, while it's in front; turning them on may ask for the work PIN. */
     fun pauseWork(pause: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
         for (profile in workProfiles) {
             val user = userManager.getUserForSerialNumber(profile) ?: continue
             runCatching { userManager.requestQuietModeEnabled(pause, user) }
