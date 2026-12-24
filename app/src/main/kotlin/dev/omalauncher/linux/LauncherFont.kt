@@ -7,6 +7,7 @@ import android.graphics.fonts.FontStyle
 import android.os.Build
 import android.util.Log
 import androidx.annotation.MainThread
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.text.font.FontFamily
 import dev.omalauncher.R
 import dev.omalauncher.theme.Style
