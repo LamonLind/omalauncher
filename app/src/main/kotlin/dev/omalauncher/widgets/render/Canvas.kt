@@ -1,6 +1,7 @@
 package dev.omalauncher.widgets.render
 
 import android.graphics.RuntimeShader
+import android.os.Build
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
@@ -281,7 +282,9 @@ internal fun CanvasNode(
         runs.clear()
         runs.version.intValue++
         onDispose {
-            for (image in kept.animated) image.setPlaying(false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                for (image in kept.animated) image.setPlaying(false)
+            }
             kept.animated.clear()
             kept.playing = false
         }
@@ -704,7 +707,7 @@ private class Painter(
                             drawPicture(it.nativeCanvas, image, v[1].toFloat(), v[2].toFloat(), v[3].toFloat(), v[4].toFloat(), tint)
                         }
                     is WidgetImage.Animated -> {
-                        if (kept.playing && kept.animated.add(image)) image.setPlaying(true)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && kept.playing && kept.animated.add(image)) image.setPlaying(true)
                         drawIntoCanvas {
                             val tint = color?.let { c -> android.graphics.PorterDuffColorFilter(c, android.graphics.PorterDuff.Mode.SRC_IN) }
                             drawAnimated(it.nativeCanvas, image, v[1].toFloat(), v[2].toFloat(), v[3].toFloat(), v[4].toFloat(), tint)

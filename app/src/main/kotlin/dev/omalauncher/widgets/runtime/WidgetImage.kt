@@ -174,7 +174,7 @@ fun drawAnimated(
     h: Float,
     filter: android.graphics.ColorFilter? = null,
 ) {
-    image.frame.intValue
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) image.frame.intValue
     if (image.width <= 0 || image.height <= 0 || w <= 0f || h <= 0f) return
     val save = canvas.save()
     canvas.translate(x, y)

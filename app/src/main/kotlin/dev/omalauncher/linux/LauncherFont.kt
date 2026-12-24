@@ -29,7 +29,9 @@ class LauncherFont(
         SYSTEM_MONO.takeIf { File(it).isFile }?.let { withSymbols(listOf(Face(400, false, it)), guestPaths = false) } ?: FontFamily.Monospace
     }
 
-    private val symbols by lazy { listOf(single(R.font.noto_symbols), single(R.font.nerd_symbols)) }
+    private val symbols by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(single(R.font.noto_symbols), single(R.font.nerd_symbols)) else emptyList()
+    }
 
     private var shown: List<Face>? = null
 

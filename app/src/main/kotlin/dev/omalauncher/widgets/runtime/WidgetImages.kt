@@ -1,6 +1,7 @@
 package dev.omalauncher.widgets.runtime
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.asImageBitmap
 import dev.omalauncher.graphics.decodeSampled
@@ -118,7 +119,7 @@ internal class WidgetImages(
         val gone = requests.filter(which)
         requests.removeAll(gone.toSet())
         for (src in gone) {
-            (images.remove(src) as? WidgetImage.Animated)?.stopAll()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) (images.remove(src) as? WidgetImage.Animated)?.stopAll() else images.remove(src)
             stamps.remove(src)
             used.remove(src)
         }
@@ -163,7 +164,7 @@ internal class WidgetImages(
         val image = decoded.getOrNull()
         val failure = if (remote) "image '$src' couldn't be downloaded, or isn't an image" else "image '$src' couldn't be loaded"
         if (image == null) report(failure) else retract(failure)
-        (images.put(src, image) as? WidgetImage.Animated)?.stopAll()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) (images.put(src, image) as? WidgetImage.Animated)?.stopAll() else images.put(src, image)
     }
 
     private suspend fun decode(

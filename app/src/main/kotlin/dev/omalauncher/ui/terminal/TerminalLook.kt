@@ -126,13 +126,15 @@ class TerminalFaces(
             file: File,
             weight: Int? = null,
             slant: Int? = null,
-        ): Font? =
-            runCatching {
+        ): Font? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+            return runCatching {
                 Font.Builder(file).apply {
                     weight?.let(::setWeight)
                     slant?.let(::setSlant)
                 }.build()
             }.onFailure { Log.w(TAG, "can't read $file", it) }.getOrNull()
+        }
     }
 }
 
