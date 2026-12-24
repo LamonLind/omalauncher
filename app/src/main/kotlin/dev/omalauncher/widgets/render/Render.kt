@@ -1481,8 +1481,8 @@ private fun AnimatedWidgetImage(
     val seen = rememberSeen()
     val playing = playsWhile(seen.value)
     DisposableEffect(image, playing) {
-        if (playing) image.setPlaying(true)
-        onDispose { if (playing) image.setPlaying(false) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && playing) image.setPlaying(true)
+        onDispose { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && playing) image.setPlaying(false) }
     }
 
     val filter = remember(tint) { tint?.let { android.graphics.PorterDuffColorFilter(it.toArgb(), android.graphics.PorterDuff.Mode.SRC_IN) } }

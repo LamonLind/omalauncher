@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.omalauncher"
-        minSdk = 29
+        minSdk = 26
         targetSdk = 37
         versionCode = 61
         versionName = "2.2.0"

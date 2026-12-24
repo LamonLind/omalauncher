@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -155,7 +156,9 @@ class VoiceSession(
             val file =
                 withContext(Dispatchers.IO) {
                     pictures.dir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(MAX_PICTURES - 1)?.forEach { it.delete() }
-                    pictures.save(uri, mime).also { Reference.reachabilityFence(keep) }
+                    pictures.save(uri, mime).also {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Reference.reachabilityFence(keep) else keep.hashCode()
+                    }
                 }
             attaching--
             val guest = file?.let(pictures::guestPath)

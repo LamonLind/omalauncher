@@ -41,7 +41,12 @@ class Sim(
         val t = telephony
         val present = t != null && t.simState == TelephonyManager.SIM_STATE_READY
         val carrier = if (t != null && present) t.networkOperatorName.ifBlank { t.simOperatorName }.takeIf { it.isNotBlank() } else null
-        val level = if (t != null && present) signal ?: runCatching { t.signalStrength?.level }.getOrNull() else null
+        val level =
+            if (t != null && present) {
+                signal ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching { t.signalStrength?.level }.getOrNull() else null
+            } else {
+                null
+            }
         val data = if (present) mobileData() else null
         return Obj(
             mapOf(

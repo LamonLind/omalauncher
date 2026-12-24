@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import android.graphics.fonts.FontStyle
+import android.os.Build
 import android.util.Log
 import androidx.annotation.WorkerThread
 import dev.omalauncher.linux.Proot
@@ -78,6 +79,7 @@ class TerminalFaces(
             family: String,
             files: List<String>,
         ): TerminalFaces {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return Fallback
             if (files.size < 4) return Fallback
             val (regular, bold, italic, boldItalic) = files.take(4).map { it.takeIf(String::isNotEmpty)?.let(proot::hostFile) }
             val base = regular?.let(::font) ?: return Fallback
@@ -124,13 +126,15 @@ class TerminalFaces(
             file: File,
             weight: Int? = null,
             slant: Int? = null,
-        ): Font? =
-            runCatching {
+        ): Font? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+            return runCatching {
                 Font.Builder(file).apply {
                     weight?.let(::setWeight)
                     slant?.let(::setSlant)
                 }.build()
             }.onFailure { Log.w(TAG, "can't read $file", it) }.getOrNull()
+        }
     }
 }
 

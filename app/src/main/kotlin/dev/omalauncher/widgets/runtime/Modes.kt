@@ -142,7 +142,7 @@ class Modes(
                 // 2 is Wi-Fi left on in airplane mode.
                 "wifi" to bool(global(Settings.Global.WIFI_ON).let { it == 1 || it == 2 }),
                 "bluetooth" to bool(global(Settings.Global.BLUETOOTH_ON) == 1),
-                "location" to bool(location.isLocationEnabled),
+                "location" to bool(locationEnabled()),
                 "rotate" to bool(system(Settings.System.ACCELEROMETER_ROTATION) == 1),
                 // The system's, not the launcher's own: Resources.getSystem() isn't themed by the app.
                 "dark" to bool(Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES),
@@ -159,6 +159,13 @@ class Modes(
         val id = res.getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android")
         (if (id != 0) runCatching { res.getInteger(id) }.getOrNull() else null)?.takeIf { it > 0 } ?: 255
     }
+
+    private fun locationEnabled(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            location.isLocationEnabled
+        } else {
+            Settings.Secure.getInt(context.contentResolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF) != Settings.Secure.LOCATION_MODE_OFF
+        }
 
     private fun global(name: String) = runCatching { Settings.Global.getInt(resolver, name) }.getOrNull()
 

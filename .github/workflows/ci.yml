@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -58,6 +59,11 @@ jobs:
           [ -d "$ANDROID_HOME/cmake/$cmake" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$cmake" >/dev/null
           JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
 
+      - name: Build proot for Android 8
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
+          scripts/fetch-proot.sh
+
       - name: Test
         run: ./gradlew :owl:test :app:testFossDebugUnitTest :owl:owlJar
 
@@ -65,10 +71,19 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds without proot (scripts/fetch-proot.sh), which is enough to compile wlbridge and run lint.
+      - name: Build Android 8 arm64 APK
+        run: ./gradlew :app:assembleFossDebug
+
+      - name: Upload Android 8 arm64 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: omalauncher-android8-arm64-debug
+          path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          if-no-files-found: error
+
       # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
       - name: Build and lint
-        run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
+        run: ./gradlew :app:lintFossDebug :app:lintPlayDebug
 
       # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports
@@ -76,5 +91,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-reports
-          path: '*/build/reports/tests/'
+          path: |
+            */build/reports/tests/
+            app/build/intermediates/lint_intermediate_text_report/
           if-no-files-found: ignore

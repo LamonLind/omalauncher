@@ -2,6 +2,7 @@ package dev.omalauncher.widgets.runtime
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
@@ -90,15 +91,15 @@ fun PickedImages.import(
     uri: Uri,
 ): String? {
     val head = runCatching { resolver.openInputStream(uri)?.use { it.readUpTo(64) } }.getOrNull() ?: return null
-    if (isMaybeAnimated(head) && isAnimated(resolver, uri)) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && isMaybeAnimated(head) && isAnimated(resolver, uri)) {
         val size = runCatching { resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
         if (size in 1..MAX_ANIMATED_BYTES) {
             val ext = if (head[0] == 'G'.code.toByte()) "gif" else "webp"
             add(ext) { out -> resolver.openInputStream(uri)?.use { it.copyTo(out) } }?.let { return it }
         }
     }
-    val bitmap =
-        try {
+    val bitmap = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
                 val longest = max(info.size.width, info.size.height)
                 if (longest > MAX_STILL_SIDE) {
@@ -107,9 +108,12 @@ fun PickedImages.import(
                 }
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             }
-        } catch (e: Exception) {
-            return null
+        } else {
+            legacyBitmap(resolver, uri) ?: return null
         }
+    } catch (e: Exception) {
+        return null
+    }
     return try {
         add("webp") { out -> bitmap.compress(webp(), STILL_QUALITY, out) }
     } finally {
@@ -117,6 +121,7 @@ fun PickedImages.import(
     }
 }
 
+@androidx.annotation.RequiresApi(Build.VERSION_CODES.P)
 private fun isAnimated(
     resolver: ContentResolver,
     uri: Uri,
@@ -131,6 +136,20 @@ private fun isAnimated(
     } catch (_: Exception) {
     }
     return animated
+}
+
+private fun legacyBitmap(
+    resolver: ContentResolver,
+    uri: Uri,
+): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (max(bounds.outWidth / sample, bounds.outHeight / sample) > MAX_STILL_SIDE) sample *= 2
+    return resolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
 }
 
 private class HeaderRead : Exception(null, null, false, false)

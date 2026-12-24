@@ -120,7 +120,9 @@ class Notifications(
                 val fill = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
                 RemoteInput.addResultsToIntent(inputs, fill, Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } })
                 // Typed, as from the keyboard: some apps treat a reply picked from suggestions differently.
-                RemoteInput.setResultsSource(fill, RemoteInput.SOURCE_FREE_FORM_INPUT)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    RemoteInput.setResultsSource(fill, RemoteInput.SOURCE_FREE_FORM_INPUT)
+                }
                 send(action.actionIntent, fill)
             }
         }

@@ -4,8 +4,10 @@ import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontStyle
+import android.os.Build
 import android.util.Log
 import androidx.annotation.MainThread
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.text.font.FontFamily
 import dev.omalauncher.R
 import dev.omalauncher.theme.Style
@@ -28,7 +30,9 @@ class LauncherFont(
         SYSTEM_MONO.takeIf { File(it).isFile }?.let { withSymbols(listOf(Face(400, false, it)), guestPaths = false) } ?: FontFamily.Monospace
     }
 
-    private val symbols by lazy { listOf(single(R.font.noto_symbols), single(R.font.nerd_symbols)) }
+    private val symbols by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(single(R.font.noto_symbols), single(R.font.nerd_symbols)) else emptyList()
+    }
 
     private var shown: List<Face>? = null
 
@@ -102,6 +106,14 @@ class LauncherFont(
         faces: List<Face>,
         guestPaths: Boolean,
     ): FontFamily? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val file = faces.firstNotNullOfOrNull { face ->
+                (if (guestPaths) proot.guestFile(face.path) else File(face.path))?.takeIf(File::isFile)
+            } ?: return null
+            return runCatching { FontFamily(androidx.compose.ui.text.font.Typeface(Typeface.createFromFile(file))) }
+                .onFailure { Log.w(TAG, "can't read the font", it) }
+                .getOrNull()
+        }
         val fonts =
             faces.mapNotNull { face ->
                 // Paths fontconfig in the guest gave, so read as the guest sees them.
@@ -127,6 +139,7 @@ class LauncherFont(
         }.onFailure { Log.w(TAG, "can't build the font", it) }.getOrNull()
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun single(font: Int) = android.graphics.fonts.FontFamily.Builder(Font.Builder(resources, font).build()).build()
 
     data class Face(
