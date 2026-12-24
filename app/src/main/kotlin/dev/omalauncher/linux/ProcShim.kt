@@ -62,7 +62,7 @@ class ProcShim(
         started = true
         reads =
             // ACCESS too: a reader that keeps the file open, like top, opens it only once.
-            object : FileObserver(dir, OPEN or ACCESS) {
+            object : FileObserver(dir.path, OPEN or ACCESS) {
                 override fun onEvent(
                     event: Int,
                     path: String?,

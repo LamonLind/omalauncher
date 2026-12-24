@@ -85,11 +85,16 @@ abstract class InstantActivity : ComponentActivity() {
         window.setBackgroundDrawable(Palette.background.toArgb().toDrawable())
         val decor = window.decorView
         decor.doOnPreDraw {
-            decor.viewTreeObserver.registerFrameCommitCallback {
+            val shown = Runnable {
                 decor.post {
                     if (Build.VERSION.SDK_INT >= 30 && !leaving) setTranslucent(false)
                     onShown()
                 }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                decor.viewTreeObserver.registerFrameCommitCallback(shown)
+            } else {
+                shown()
             }
         }
     }

@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.Build
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -114,6 +115,7 @@ fun decodeForScreen(
 ): Bitmap? {
     val screen = context.resources.displayMetrics
     val side = maxOf(screen.widthPixels, screen.heightPixels) * 3 / 4
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return decodeToMaxSide(file, side)
     return runCatching {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
             val (w, h) = info.size.width to info.size.height
@@ -122,6 +124,19 @@ fun decodeForScreen(
             decoder.allocator = ImageDecoder.ALLOCATOR_HARDWARE
         }
     }.getOrNull()
+}
+
+internal fun decodeToMaxSide(
+    file: File,
+    maxSide: Int,
+): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val target = maxSide.coerceAtLeast(1)
+    var sample = 1
+    while (maxOf(bounds.outWidth / sample, bounds.outHeight / sample) > target) sample *= 2
+    return runCatching { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) }.getOrNull()
 }
 
 class WallpaperPosition(

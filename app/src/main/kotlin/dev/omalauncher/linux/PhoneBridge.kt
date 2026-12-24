@@ -89,7 +89,7 @@ class PhoneBridge(
         inbox.mkdirs()
         inbox.listFiles()?.forEach { it.delete() }
         observer =
-            object : FileObserver(inbox, CLOSE_WRITE or MOVED_TO) {
+            object : FileObserver(inbox.path, CLOSE_WRITE or MOVED_TO) {
                 override fun onEvent(
                     event: Int,
                     path: String?,

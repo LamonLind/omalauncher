@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontStyle
+import android.os.Build
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.compose.ui.text.font.FontFamily
@@ -102,6 +103,14 @@ class LauncherFont(
         faces: List<Face>,
         guestPaths: Boolean,
     ): FontFamily? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val file = faces.firstNotNullOfOrNull { face ->
+                (if (guestPaths) proot.guestFile(face.path) else File(face.path))?.takeIf(File::isFile)
+            } ?: return null
+            return runCatching { FontFamily(androidx.compose.ui.text.font.Typeface(Typeface.createFromFile(file))) }
+                .onFailure { Log.w(TAG, "can't read the font", it) }
+                .getOrNull()
+        }
         val fonts =
             faces.mapNotNull { face ->
                 // Paths fontconfig in the guest gave, so read as the guest sees them.

@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestHomeRole() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val roles = getSystemService(RoleManager::class.java)
         if (!roles.isRoleAvailable(RoleManager.ROLE_HOME) || roles.isRoleHeld(RoleManager.ROLE_HOME)) return
         val prefs = LauncherData.prefs(this)

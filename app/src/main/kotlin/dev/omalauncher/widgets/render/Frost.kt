@@ -3,6 +3,7 @@ package dev.omalauncher.widgets.render
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.graphics.PixelsNative
+import dev.omalauncher.graphics.decodeToMaxSide
 import dev.omalauncher.widgets.lang.num
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -85,10 +87,14 @@ internal object FrostCache {
         val screen = context.resources.displayMetrics
         val side = min(screen.widthPixels, screen.heightPixels) / SCALE
         val bmp =
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-                val scale = side.toFloat() / min(info.size.width, info.size.height)
-                decoder.setTargetSize(max(1, (info.size.width * scale).roundToInt()), max(1, (info.size.height * scale).roundToInt()))
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+                    val scale = side.toFloat() / min(info.size.width, info.size.height)
+                    decoder.setTargetSize(max(1, (info.size.width * scale).roundToInt()), max(1, (info.size.height * scale).roundToInt()))
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            } else {
+                decodeToMaxSide(file, side) ?: throw IllegalArgumentException("cannot decode $file")
             }
         val w = bmp.width
         val h = bmp.height

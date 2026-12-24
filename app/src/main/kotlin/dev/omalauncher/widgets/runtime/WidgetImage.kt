@@ -4,12 +4,13 @@ import android.graphics.Canvas
 import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.graphics.Picture
-import android.graphics.RenderNode
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
@@ -34,22 +35,9 @@ sealed interface WidgetImage {
 
     data class Pixels(val art: PixelArt) : WidgetImage
 
-    class Vector(val picture: Picture) : WidgetImage {
-        private val recorded by lazy { RenderNode("svg").apply { setPosition(0, 0, picture.width, picture.height) } }
+    class Vector(val picture: Picture) : WidgetImage
 
-        val node: RenderNode
-            get() =
-                recorded.apply {
-                    if (!hasDisplayList()) {
-                        try {
-                            beginRecording(picture.width, picture.height).drawPicture(picture)
-                        } finally {
-                            endRecording()
-                        }
-                    }
-                }
-    }
-
+    @RequiresApi(Build.VERSION_CODES.P)
     class Animated(
         val drawable: AnimatedImageDrawable,
         val width: Int,
@@ -136,16 +124,23 @@ fun decodeAnimated(
     file: File,
     maxSide: Int,
     maxBytes: Long,
-): WidgetImage.Animated? = decodeAnimated(ImageDecoder.createSource(file), maxSide, maxBytes)
+): WidgetImage.Animated? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+    return decodeAnimated(ImageDecoder.createSource(file), maxSide, maxBytes)
+}
 
 fun decodeAnimated(
     bytes: ByteArray,
     maxSide: Int,
     maxBytes: Long,
-): WidgetImage.Animated? = decodeAnimated(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), maxSide, maxBytes)
+): WidgetImage.Animated? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+    return decodeAnimated(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), maxSide, maxBytes)
+}
 
 private class NotAnimated : Exception(null, null, false, false)
 
+@RequiresApi(Build.VERSION_CODES.P)
 private fun decodeAnimated(
     source: ImageDecoder.Source,
     maxSide: Int,
@@ -229,7 +224,7 @@ fun drawPicture(
         }
     canvas.translate(x, y)
     canvas.scale(w / picture.width, h / picture.height)
-    if (canvas.isHardwareAccelerated) canvas.drawRenderNode(image.node) else canvas.drawPicture(picture)
+    canvas.drawPicture(picture)
     canvas.restoreToCount(save)
 }
 

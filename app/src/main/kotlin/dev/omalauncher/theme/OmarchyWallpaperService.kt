@@ -234,7 +234,7 @@ class OmarchyWallpaperService : WallpaperService() {
             pictures = next
             (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop().invoke() }
             show()
-            if (recolored) notifyColorsChanged()
+            if (recolored && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) notifyColorsChanged()
         }
 
         private suspend fun pictureOf(
@@ -392,6 +392,7 @@ internal fun themeWallpaperColors(colors: Map<String, String>): WallpaperColors?
     val primary = Color.valueOf(accent)
     val secondary = Color.valueOf(themeColor(colors, "magenta", accent))
     val tertiary = Color.valueOf(themeColor(colors, "background", Color.BLACK))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return WallpaperColors(primary, secondary, tertiary)
     val hints = if (colors["mode"] == "light") WallpaperColors.HINT_SUPPORTS_DARK_TEXT else WallpaperColors.HINT_SUPPORTS_DARK_THEME
     return WallpaperColors(primary, secondary, tertiary, hints)

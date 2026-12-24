@@ -10,6 +10,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -50,6 +51,13 @@ class PhoneLocation(
         granted = check()
     }
 
+    private fun locationEnabled(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            manager.isLocationEnabled
+        } else {
+            Settings.Secure.getInt(context.contentResolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF) != Settings.Secure.LOCATION_MODE_OFF
+        }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun updates(): Flow<Value> = snapshotFlow { granted }.flatMapLatest { if (it) fixes() else flowOf(value(false, null)) }.distinctUntilChanged()
 
@@ -69,7 +77,7 @@ class PhoneLocation(
                 synchronized(this) {
                     // A provider's cached fix can be older than one already sent.
                     if (fix != null && (last == null || fix.time >= last!!.time)) last = fix
-                    trySend(value(true, last?.takeIf { manager.isLocationEnabled }))
+                    trySend(value(true, last?.takeIf { locationEnabled() }))
                 }
             }
 
