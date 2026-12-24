@@ -125,7 +125,7 @@
 4 app/src/main/kotlin/dev/omalauncher/ui/store/StoreScreen.kt
 14 app/src/main/kotlin/dev/omalauncher/ui/terminal/BoxDrawing.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/GlyphAtlas.kt
-9 app/src/main/kotlin/dev/omalauncher/ui/terminal/NativeTerminalView.kt
+8 app/src/main/kotlin/dev/omalauncher/ui/terminal/NativeTerminalView.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalLook.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/terminal/TerminalWindows.kt
 1 app/src/main/kotlin/dev/omalauncher/ui/voice/Orb.kt
