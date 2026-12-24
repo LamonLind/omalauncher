@@ -71,10 +71,8 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # The APK includes proot for the optional Linux environment. The play build adds Play's in-app updates and
-      # their dependencies; linting it too catches what they break.
-      - name: Build and lint
-        run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
+      - name: Build Android 8 arm64 APK
+        run: ./gradlew :app:assembleFossDebug
 
       - name: Upload Android 8 arm64 APK
         uses: actions/upload-artifact@v7
@@ -82,6 +80,10 @@ jobs:
           name: omalauncher-android8-arm64-debug
           path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
           if-no-files-found: error
+
+      # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
+      - name: Build and lint
+        run: ./gradlew :app:lintFossDebug :app:lintPlayDebug
 
       # The log shows only which test failed; its report has the message and the stack trace.
       - name: Upload test reports
